@@ -1,8 +1,207 @@
-//
-//  StatsView.swift
-//  zadanie4
-//
-//  Created by plebs on 24/12/2025.
-//
+import SwiftUI
+import Charts
 
-import Foundation
+struct ActivitySummary: Identifiable {
+    let id = UUID()
+    let date: Date
+    let steps: Int
+    let distance: Double
+    let calories: Double
+}
+
+
+struct StatsView: View {
+
+    @ObservedObject var store: ActivityStore
+
+    enum Period: String, CaseIterable {
+        case day = "Dzień"
+        case week = "Tydzień"
+        case month = "Miesiąc"
+    }
+
+    @State private var period: Period = .day
+
+    var filteredActivities: [Activity] {
+        let calendar = Calendar.current
+        let now = Date()
+
+        switch period {
+        case .day:
+            return store.activities.filter {
+                calendar.isDate($0.date, inSameDayAs: now)
+            }
+        case .week:
+            let interval = calendar.dateInterval(of: .weekOfYear, for: now)!
+            return store.activities.filter { interval.contains($0.date) }
+        case .month:
+            let interval = calendar.dateInterval(of: .month, for: now)!
+            return store.activities.filter { interval.contains($0.date) }
+        }
+    }
+
+    var timeline: [Date] {
+        let calendar = Calendar.current
+        let now = Date()
+
+        switch period {
+        case .day:
+            let start = calendar.startOfDay(for: now)
+            return (0..<24).compactMap { calendar.date(byAdding: .hour, value: $0, to: start) }
+
+        case .week:
+            
+            let interval = calendar.dateInterval(of: .weekOfYear, for: now)!
+            return stride(from: interval.start, through: interval.end, by: 60 * 60 * 24).map { calendar.startOfDay(for: $0) }
+
+        case .month:
+            let interval = calendar.dateInterval(of: .month, for: now)!
+            return stride(from: interval.start, to: interval.end, by: 60 * 60 * 24).map { calendar.startOfDay(for: $0) }
+        }
+    }
+
+    var summarizedActivities: [ActivitySummary] {
+        let calendar = Calendar.current
+
+        let grouped = Dictionary(grouping: filteredActivities) { activity -> Date in
+            switch period {
+            case .day:
+                let components = calendar.dateComponents([.year, .month, .day, .hour], from: activity.date)
+                return calendar.date(from: components)!
+            case .week, .month:
+                return calendar.startOfDay(for: activity.date)
+            }
+        }
+
+        return timeline.map { date in
+            let values = grouped[date] ?? []
+
+            return ActivitySummary(
+                date: date,
+                steps: values.map(\.steps).reduce(0, +),
+                distance: values.map(\.distance).reduce(0, +),
+                calories: values.map(\.calories).reduce(0, +)
+            )
+        }
+    }
+
+    // Funkcja zwracająca szerokość wykresu w zależności od okresu
+    func chartWidth() -> CGFloat {
+        switch period {
+        case .day:
+            return CGFloat(summarizedActivities.count) * 20
+        case .week:
+            return CGFloat(summarizedActivities.count) * 50
+        case .month:
+            return CGFloat(summarizedActivities.count) * 15
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 28) {
+
+            // Fixed tytuł i picker
+            Text("Statystyki")
+                .font(.largeTitle)
+                .bold()
+
+            Picker("Okres", selection: $period) {
+                ForEach(Period.allCases, id: \.self) { Text($0.rawValue) }
+            }
+            .pickerStyle(.segmented)
+
+            // Wykres kroków
+            ScrollView(.horizontal, showsIndicators: false) {
+                Chart {
+                    ForEach(summarizedActivities) { activity in
+                        BarMark(
+                            x: .value("Czas", activity.date),
+                            y: .value("Kroki", activity.steps)
+                        )
+                        .cornerRadius(4)
+                    }
+
+                    if period == .day {
+                        RuleMark(x: .value("Dziś", Date()))
+                            .lineStyle(StrokeStyle(lineWidth: 2, dash: [5]))
+                            .foregroundStyle(.green)
+                    }
+                }
+                .frame(width: chartWidth(), height: 180)
+                .chartYAxisLabel("Kroki")
+                .chartYScale(domain: .automatic(includesZero: false))
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.viewAligned)
+
+            // Wykres dystansu
+            ScrollView(.horizontal, showsIndicators: false) {
+                Chart {
+                    ForEach(summarizedActivities) { activity in
+                        AreaMark(
+                            x: .value("Czas", activity.date),
+                            y: .value("Dystans", activity.distance)
+                        )
+                        .foregroundStyle(
+                            LinearGradient(colors: [.blue.opacity(0.4), .clear],
+                                           startPoint: .top,
+                                           endPoint: .bottom)
+                        )
+
+                        LineMark(
+                            x: .value("Czas", activity.date),
+                            y: .value("Dystans", activity.distance)
+                        )
+                        .foregroundStyle(.blue)
+
+                        if period == .day {
+                            RuleMark(x: .value("Dziś", Date()))
+                                .lineStyle(StrokeStyle(lineWidth: 2, dash: [5]))
+                                .foregroundStyle(.green)
+                        }
+                    }
+                }
+                .frame(width: chartWidth(), height: 180)
+                .chartYAxisLabel("Kilometry")
+                .chartYScale(domain: .automatic(includesZero: false))
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.viewAligned)
+
+            // Wykres kalorii
+            ScrollView(.horizontal, showsIndicators: false) {
+                Chart {
+                    ForEach(summarizedActivities) { activity in
+                        AreaMark(
+                            x: .value("Czas", activity.date),
+                            y: .value("Kalorie", activity.calories)
+                        )
+                        .foregroundStyle(
+                            LinearGradient(colors: [.red.opacity(0.4), .clear],
+                                           startPoint: .top,
+                                           endPoint: .bottom)
+                        )
+
+                        LineMark(
+                            x: .value("Czas", activity.date),
+                            y: .value("Kalorie", activity.calories)
+                        )
+                        .foregroundStyle(.red)
+
+                        if period == .day {
+                            RuleMark(x: .value("Dziś", Date()))
+                                .lineStyle(StrokeStyle(lineWidth: 2, dash: [5]))
+                                .foregroundStyle(.green)
+                        }
+                    }
+                }
+                .frame(width: chartWidth(), height: 180)
+                .chartYAxisLabel("Kalorie")
+                .chartYScale(domain: .automatic(includesZero: false))
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.viewAligned)
+        }
+        .padding()
+    }
+}

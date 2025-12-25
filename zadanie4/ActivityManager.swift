@@ -19,6 +19,22 @@ class ActivityManager: ObservableObject {
     
     private let met: Double = 3.5
     private let weight: Double = 65.0
+    
+    func makeActivity() -> Activity? {
+        guard let start = startDate else { return nil }
+
+        let finalDistance = distance > 0 ? distance : Double(steps) * 0.0008
+        let finalCalories = calories > 0 ? calories : Double(steps) * 0.04
+
+        return Activity(
+            date: start,
+            steps: steps,
+            distance: finalDistance,
+            duration: duration,
+            calories: finalCalories
+        )
+    }
+
 
     func startActivity() {
         steps = 0

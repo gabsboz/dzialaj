@@ -2,45 +2,20 @@ import SwiftUI
 
 struct ContentView: View {
 
-    @StateObject private var activityManager = ActivityManager()
-    @State private var isActive = false
+    @StateObject private var store = ActivityStore()
 
     var body: some View {
-        VStack(spacing: 20) {
+        TabView {
 
-            Text("Monitor aktywności")
-                .font(.title)
-                .bold()
-
-            Text("Kroki: \(activityManager.steps)")
-            Text(String(format: "Dystans: %.2f km", activityManager.distance))
-            Text("Czas: \(formatTime(activityManager.duration))")
-            Text(String(format: "Kalorie: %.1f kcal", activityManager.calories))
-
-            Button(isActive ? "Stop" : "Start") {
-                if isActive {
-                    activityManager.stopActivity()
-                } else {
-                    activityManager.startActivity()
+            ContentViewMain(store: store)
+                .tabItem {
+                    Label("Aktywność", systemImage: "figure.walk")
                 }
-                isActive.toggle()
-            }
-            .padding()
-            .background(isActive ? .red : .green)
-            .foregroundColor(.white)
-            .cornerRadius(10)
+
+            StatsView(store: store)
+                .tabItem {
+                    Label("Statystyki", systemImage: "chart.bar")
+                }
         }
-        .padding()
-    }
-
-    func formatTime(_ time: TimeInterval) -> String {
-        let minutes = Int(time) / 60
-        let seconds = Int(time) % 60
-        return String(format: "%02d:%02d", minutes, seconds)
     }
 }
-
-#Preview {
-    ContentView()
-}
-
