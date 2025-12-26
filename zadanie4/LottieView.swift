@@ -5,10 +5,11 @@ struct LottieView: UIViewRepresentable {
     let animationName: String
     var loopMode: LottieLoopMode = .playOnce
 
-    func makeUIView(context: Context) -> UIView {
+    func makeUIView(context: Context) -> some UIView {
         let view = UIView(frame: .zero)
-        let animationView = AnimationView()
-        animationView.animation = Animation.named(animationName)
+
+        // Tworzymy AnimationView
+        let animationView = LottieAnimationView(name: animationName)
         animationView.contentMode = .scaleAspectFit
         animationView.loopMode = loopMode
         animationView.play()
@@ -23,5 +24,5 @@ struct LottieView: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ uiView: UIView, context: Context) { }
+    func updateUIView(_ uiView: UIViewType, context: Context) { }
 }

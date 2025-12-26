@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		DFBF65A62EFF2E9E0026B394 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = DFBF65A52EFF2E9E0026B394 /* Lottie */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		3F5EBBF62EB8AD5800CF9F4A /* zadanie4.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = zadanie4.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -36,6 +40,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DFBF65A62EFF2E9E0026B394 /* Lottie in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +83,7 @@
 			);
 			name = zadanie4;
 			packageProductDependencies = (
+				DFBF65A52EFF2E9E0026B394 /* Lottie */,
 			);
 			productName = zadanie4;
 			productReference = 3F5EBBF62EB8AD5800CF9F4A /* zadanie4.app */;
@@ -107,6 +113,9 @@
 			);
 			mainGroup = 3F5EBBED2EB8AD5800CF9F4A;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				DFBF65A42EFF2E9E0026B394 /* XCLocalSwiftPackageReference "../../Downloads/lottie-ios-master" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 3F5EBBF72EB8AD5800CF9F4A /* Products */;
 			projectDirPath = "";
@@ -351,6 +360,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		DFBF65A42EFF2E9E0026B394 /* XCLocalSwiftPackageReference "../../Downloads/lottie-ios-master" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../Downloads/lottie-ios-master";
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		DFBF65A52EFF2E9E0026B394 /* Lottie */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Lottie;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 3F5EBBEE2EB8AD5800CF9F4A /* Project object */;
 }

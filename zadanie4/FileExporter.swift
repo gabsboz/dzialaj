@@ -1,3 +1,11 @@
+//
+//  FileExporter.swift
+//  zadanie4
+//
+//  Created by plebs on 26/12/2025.
+//
+
+
 import SwiftUI
 import UIKit
 
