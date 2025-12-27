@@ -1,12 +1,6 @@
-//
-//  SettingsView.swift
-//  zadanie4
-//
-
 import SwiftUI
 import UniformTypeIdentifiers
 
-// Prosty dokument CSV
 struct CSVDocument: FileDocument {
     static var readableContentTypes: [UTType] { [.commaSeparatedText] }
     var text: String
@@ -39,11 +33,11 @@ struct SettingsView: View {
 
     @State private var showExporter = false
     @State private var exportDocument: CSVDocument?
+    @State private var showImporter = false
 
     var body: some View {
         NavigationView {
             Form {
-
                 // MARK: - Cel dzienny
                 Section(header: Text("Cel dzienny")) {
                     Stepper(
@@ -82,13 +76,19 @@ struct SettingsView: View {
                     }
                 }
 
-                // MARK: - Eksport
-                Section(header: Text("Eksport danych")) {
+                // MARK: - Dane (Export / Import)
+                Section(header: Text("Dane")) {
                     Button {
                         prepareCSV()
                         showExporter = true
                     } label: {
-                        Label("Zapisz do Plików (CSV)", systemImage: "square.and.arrow.up")
+                        Label("Eksportuj CSV", systemImage: "square.and.arrow.up")
+                    }
+
+                    Button {
+                        showImporter = true
+                    } label: {
+                        Label("Importuj CSV", systemImage: "square.and.arrow.down")
                     }
                 }
             }
@@ -118,7 +118,72 @@ struct SettingsView: View {
                     print("Błąd zapisu CSV:", error)
                 }
             }
+            // MARK: - File Importer
+            .fileImporter(
+                isPresented: $showImporter,
+                allowedContentTypes: [.commaSeparatedText],
+                allowsMultipleSelection: false
+            ) { result in
+                handleImport(result)
+            }
         }
+    }
+
+    // MARK: - Import CSV z merge
+    private func handleImport(_ result: Result<[URL], Error>) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                guard let url = try result.get().first else { return }
+                let data = try Data(contentsOf: url)
+                let csv = String(decoding: data, as: UTF8.self)
+                let imported = parseCSV(csv)
+
+                DispatchQueue.main.async {
+                    // Merge z istniejącymi rekordami
+                    let existingIDs = Set(self.store.activities.map { $0.id })
+                    let newActivities = imported.filter { !existingIDs.contains($0.id) }
+                    self.store.activities.append(contentsOf: newActivities)
+                    print("Zaimportowano \(newActivities.count) nowych rekordów")
+                }
+            } catch {
+                print("Błąd importu CSV:", error)
+            }
+        }
+    }
+
+    private func parseCSV(_ csv: String) -> [Activity] {
+        let rows = csv.components(separatedBy: .newlines)
+        guard rows.count > 1 else { return [] }
+
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+
+        var imported: [Activity] = []
+
+        for row in rows.dropFirst() {
+            let columns = row.components(separatedBy: ",")
+            if columns.count < 4 { continue }
+
+            guard
+                let date = formatter.date(from: columns[0]),
+                let steps = Int(columns[1]),
+                let distance = Double(columns[2]),
+                let calories = Double(columns[3])
+            else { continue }
+
+            imported.append(
+                Activity(
+                    date: date,
+                    steps: steps,
+                    distance: distance,
+                    duration: 0,
+                    calories: calories,
+                    route: []
+                )
+            )
+        }
+
+        return imported
     }
 
     // MARK: - Walidacja wagi
@@ -132,7 +197,6 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - Formatter
     private var numberFormatter: NumberFormatter {
         let f = NumberFormatter()
         f.numberStyle = .decimal
@@ -147,8 +211,7 @@ struct SettingsView: View {
 
         var csv = "Data,Kroki,Dystans,Kalorie\n"
         for activity in store.activities {
-            let row = "\(formatter.string(from: activity.date)),\(activity.steps),\(activity.distance),\(activity.calories)\n"
-            csv.append(row)
+            csv.append("\(formatter.string(from: activity.date)),\(activity.steps),\(activity.distance),\(activity.calories)\n")
         }
 
         exportDocument = CSVDocument(text: csv)

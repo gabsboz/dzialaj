@@ -2,12 +2,19 @@ import Foundation
 import Combine
 
 class ActivityStore: ObservableObject {
-    @Published var activities: [Activity] = []
+    @Published var activities: [Activity] = [] {
+        didSet {
+            save()
+        }
+    }
+
     private let key = "activities"
     private let cloudStore = NSUbiquitousKeyValueStore.default
 
     init() {
+        cloudStore.synchronize()
         load()
+
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(icloudDidChange),
@@ -18,15 +25,13 @@ class ActivityStore: ObservableObject {
 
     func add(_ activity: Activity) {
         activities.append(activity)
-        save()
     }
 
     private func save() {
-        if let data = try? JSONEncoder().encode(activities) {
-            UserDefaults.standard.set(data, forKey: key)
-            cloudStore.set(data, forKey: key)
-            cloudStore.synchronize()
-        }
+        guard let data = try? JSONEncoder().encode(activities) else { return }
+        UserDefaults.standard.set(data, forKey: key)
+        cloudStore.set(data, forKey: key)
+        cloudStore.synchronize()
     }
 
     private func load() {
@@ -35,6 +40,7 @@ class ActivityStore: ObservableObject {
             activities = saved
             return
         }
+
         if let data = UserDefaults.standard.data(forKey: key),
            let saved = try? JSONDecoder().decode([Activity].self, from: data) {
             activities = saved
@@ -42,6 +48,8 @@ class ActivityStore: ObservableObject {
     }
 
     @objc private func icloudDidChange(_ notification: Notification) {
-        load()
+        DispatchQueue.main.async {
+            self.load()
+        }
     }
 }

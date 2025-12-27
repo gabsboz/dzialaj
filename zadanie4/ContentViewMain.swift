@@ -33,16 +33,22 @@ struct ContentViewMain: View {
                 // MARK: - Bieżąca aktywność z animacją
                 ZStack {
                     RoundedRectangle(cornerRadius: 25)
-                        .fill(LinearGradient(colors: [Color.green.opacity(0.7), Color.green.opacity(0.4)],
+                        .fill(LinearGradient(colors: [Color.green.opacity(0.7), Color.cyan.opacity(0.3)],
                                              startPoint: .topLeading, endPoint: .bottomTrailing))
                         .shadow(color: .black.opacity(0.2), radius: 10, x: 0, y: 5)
+                    
 
                     VStack(spacing: 10) {
                         Text("Bieżąca aktywność")
-                            .font(.headline)
+                            .font(.system(size: 20, weight: .bold))
                             .foregroundColor(.white)
 
+                     
                         Text("Kroki: \(activityManager.steps)")
+                            .font(.headline)
+                            .foregroundColor(.white)
+                            .animation(.easeOut, value: activityManager.steps)
+
                         Text(String(format: "Dystans: %.2f km", activityManager.distance))
                         Text(String(format: "Kalorie: %.1f kcal", activityManager.calories))
 
@@ -60,7 +66,7 @@ struct ContentViewMain: View {
                                 showLottie = false
                             } else {
                                 activityManager.startActivity()
-                                activityManager.notifyStart()
+                         
                                 showLottie = true
                             }
                             isActive.toggle()
@@ -82,6 +88,8 @@ struct ContentViewMain: View {
                 }
                 .frame(height: 220)
                 .padding(.horizontal)
+              
+
 
                 // MARK: - Pogoda i lokalizacja
                 ZStack {
@@ -119,7 +127,7 @@ struct ContentViewMain: View {
                 // MARK: - Kroki dzisiaj z paskiem postępu
                 ZStack {
                     RoundedRectangle(cornerRadius: 25)
-                        .fill(LinearGradient(colors: [Color.orange.opacity(0.7), Color.orange.opacity(0.4)],
+                        .fill(LinearGradient(colors: [Color.orange.opacity(0.7), Color.pink.opacity(0.6)],
                                              startPoint: .topLeading, endPoint: .bottomTrailing))
                         .shadow(color: .black.opacity(0.2), radius: 10, x: 0, y: 5)
 
@@ -138,7 +146,7 @@ struct ContentViewMain: View {
                             .foregroundColor(.white.opacity(0.9))
 
                         ProgressView(value: Double(todaySteps), total: Double(settings.dailyStepGoal))
-                            .progressViewStyle(LinearProgressViewStyle(tint: .white))
+                            .progressViewStyle(LinearProgressViewStyle(tint: .green))
                             .frame(height: 10)
                             .padding(.horizontal)
                     }
@@ -149,6 +157,7 @@ struct ContentViewMain: View {
 
                 // MARK: - Trasy ostatnich aktywności
                 RoutesTileView(store: store)
+                    .padding(.top, 20)
             }
             .padding(.vertical,20)
         }
@@ -205,6 +214,8 @@ struct AnimatedAmogus: View {
             }
         }
         .frame(height: 180)
+        .offset(y: sin(xOffset/20) * 10)
+
         
     }
 }

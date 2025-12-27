@@ -3,6 +3,7 @@ import CoreMotion
 import Combine
 import UserNotifications
 import CoreLocation
+import UIKit
 
 class ActivityManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var steps: Int = 0
@@ -114,6 +115,7 @@ class ActivityManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         content.body = body
         content.sound = .default
 
+      
         let request = UNNotificationRequest(
             identifier: UUID().uuidString,
             content: content,
@@ -122,6 +124,7 @@ class ActivityManager: NSObject, ObservableObject, CLLocationManagerDelegate {
 
         UNUserNotificationCenter.current().add(request)
     }
+
 
     private func checkStepMilestones() {
         let milestones = [5000, 10000, 25000]
