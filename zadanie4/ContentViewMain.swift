@@ -133,7 +133,7 @@ struct ContentViewMain: View {
 
                     VStack(spacing: 10) {
                         Text("Kroki dzisiaj")
-                            .font(.headline)
+                            .font(.system(size: 20, weight: .bold))
                             .foregroundColor(.white)
 
                         let todaySteps = store.activities

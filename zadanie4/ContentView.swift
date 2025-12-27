@@ -11,7 +11,7 @@ struct ContentView: View {
                     Label("Aktywność", systemImage: "figure.walk")
                 }
 
-            StatsView(store: store)
+            StatsView(store: store, settings:settings)
                 .tabItem {
                     Label("Statystyki", systemImage: "chart.bar")
                 }

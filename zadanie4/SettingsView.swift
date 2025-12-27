@@ -38,6 +38,15 @@ struct SettingsView: View {
     var body: some View {
         NavigationView {
             Form {
+                
+                // MARK: - Kolory wykresów
+                Section(header: Text("Kolory wykresów")) {
+                    ColorPicker("Kroki", selection: $settings.stepsColor)
+                    ColorPicker("Dystans", selection: $settings.distanceColor)
+                    ColorPicker("Kalorie", selection: $settings.caloriesColor)
+                    ColorPicker("Aktualna godzina", selection: $settings.currentTimeLineColor)
+                }
+
                 // MARK: - Cel dzienny
                 Section(header: Text("Cel dzienny")) {
                     Stepper(
@@ -126,6 +135,11 @@ struct SettingsView: View {
             ) { result in
                 handleImport(result)
             }
+            // MARK: - Zapis zmian kolorów na bieżąco
+            .onChange(of: settings.stepsColor) { _ in settings.save() }
+            .onChange(of: settings.distanceColor) { _ in settings.save() }
+            .onChange(of: settings.caloriesColor) { _ in settings.save() }
+            .onChange(of: settings.currentTimeLineColor) { _ in settings.save() }
         }
     }
 
