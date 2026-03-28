@@ -40,9 +40,9 @@ This is an iOS application built in **Swift** using **Xcode**, designed as a per
 
 ##  Project Structure
 swift-app/
-├── zadanie4.xcodeproj      # Xcode project file
-├── zadanie4/               # Swift source files
-└── .gitignore              # Ignored files (e.g., build data)
+── zadanie4.xcodeproj      # Xcode project file
+── zadanie4/               # Swift source files
+── .gitignore              # Ignored files (e.g., build data)
 
 ##  Requirements
 
