@@ -35,6 +35,26 @@ This is an iOS application built in **Swift** using **Xcode**, designed as a per
 -  **UI Animations**
   - Uses `LottieView` for dynamic animations and engaging visual elements
   - Enhances user experience with smooth transitions and effects
+---
+
+## Technologies
+
+- Swift
+- SwiftUI
+- CoreLocation
+- MapKit
+- Combine
+- Open-Meteo API
+- Lottie (animations)
+  
+---
+
+## API Integration
+
+This app uses a public API:
+
+- Open-Meteo API (https://open-meteo.com/)
+- Provides real-time weather data based on user location
 
 ---
 
